@@ -1,0 +1,256 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>ILoveMyBF Quiz</title>
+  <style>
+    @import url('https://fonts.googleapis.com/css2?family=Press+Start+2P&display=swap');
+
+    body {
+      font-family: 'Segoe UI', Tahoma, Geneva, Verdana, sans-serif;
+      background-color: #f3f0eb;
+      color: #3e2f2f;
+      padding: 2rem;
+      max-width: 600px;
+      margin: auto;
+      transition: all 0.5s ease;
+    }
+    h1, h2, h3, p {
+      text-align: center;
+      transition: all 0.3s ease;
+    }
+    h2, h3, #result p:first-child {
+      font-family: 'Press Start 2P', cursive;
+      font-size: 1rem;
+    }
+    .question {
+      margin: 2rem 0;
+      animation: fadeIn 0.5s ease-in-out;
+    }
+    .answers button, .next-btn, .answers input[type="text"] {
+      display: block;
+      margin: 1rem auto;
+      padding: 0.75rem 2rem;
+      border: none;
+      border-radius: 8px;
+      background-color: #d5c4aa;
+      color: #1e1e1e;
+      font-weight: bold;
+      cursor: pointer;
+      transition: background-color 0.3s, transform 0.3s;
+    }
+    .answers button:hover, .next-btn:hover {
+      background-color: #bca38e;
+      transform: scale(1.05);
+    }
+    #result {
+      margin-top: 2rem;
+      text-align: center;
+      font-size: 1.3rem;
+      font-weight: bold;
+      color: #4b3621;
+      animation: fadeIn 0.8s ease-in-out;
+    }
+    #final-message {
+      margin-top: 2rem;
+      text-align: center;
+      background-color: #ffe6f0;
+      border: 3px dashed #ff80ab;
+      padding: 2rem;
+      border-radius: 15px;
+      animation: fadeIn 1s ease-in-out;
+    }
+    #final-message p {
+      font-size: 1.1rem;
+      color: #3e2f2f;
+    }
+    #final-message img {
+      max-width: 100%;
+      border-radius: 10px;
+      margin-top: 1rem;
+      transition: transform 0.3s ease;
+    }
+    #final-message img:hover {
+      transform: scale(1.05);
+    }
+    @keyframes fadeIn {
+      from { opacity: 0; transform: translateY(10px); }
+      to { opacity: 1; transform: translateY(0); }
+    }
+  </style>
+</head>
+<body>
+  <h1>💖 ILoveMyBF 💖</h1>
+  <div id="content"></div>
+
+ <audio id="correctSound" src="https://assets.mixkit.co/sfx/preview/mixkit-correct-answer-tone-2870.mp3"></audio>
+ <audio id="wrongSound" src="https://assets.mixkit.co/sfx/preview/mixkit-wrong-answer-fail-notification-946.mp3"></audio>
+
+  <script>
+    const introPages = [
+      "Hello baby!",
+      "Nagtataka ka kung ano 'to no?",
+      "Pag bumagsak ka dito, break na tayo!"
+    ];
+
+    const quizData = [
+      {
+        question: "Which programming language is known for its snake logo?",
+        options: ["Java", "Python", "C++", "HTML"],
+        answer: "Python"
+      },
+      {
+        question: "What does 'HTML' stand for?",
+        options: [
+          "HighText Machine Language",
+          "HyperText Markup Language",
+          "Hyperloop Marked Language",
+          "HyperText Markdown Language"
+        ],
+        answer: "HyperText Markup Language"
+      },
+      {
+        question: "What is your girlfriend's favorite color?",
+        options: ["Blue", "Pink", "Black", "Peach"],
+        answer: "Pink"
+      },
+      {
+        question: "Who is her favorite Sanrio character?",
+        options: ["Hello Kitty", "My Melody", "Pochacco", "Cinnamoroll"],
+        answer: "Pochacco"
+      },
+      {
+        question: "What is her dog's name?",
+        options: ["Tenten", "Toto", "Tata", "Tuki"],
+        answer: "Tenten"
+      },
+      {
+        question: "When did she say Yes?",
+        options: ["Oct 10, 2024", "Oct 20, 2024", "Sep 20, 2024", "Nov 1, 2024"],
+        answer: "Oct 20, 2024"
+      },
+      {
+        question: "When is my birthday?",
+        type: "text",
+        answer: "June 10,2005"
+      },
+      {
+        question: "What is my Middle Name?",
+        type: "text",
+        answer: "Del Rosario"
+      },
+      {
+        question: "What is my Favorite Character in Genshin Impact?",
+        options: ["Diluc", "Kazuha", "Zhongli", "Raiden"],
+        answer: "Kazuha"
+      },
+      {
+        question: "Do you love me?",
+        options: ["No", "No"],
+        answer: "Yes"
+      }
+    ];
+
+    let currentQuestion = 0;
+    let score = 0;
+    let introIndex = 0;
+
+    const content = document.getElementById("content");
+    const correctSound = document.getElementById("correctSound");
+    const wrongSound = document.getElementById("wrongSound");
+
+    function showIntro() {
+      if (introIndex < introPages.length) {
+        content.innerHTML = `
+          <h2>${introPages[introIndex]}</h2>
+          <button class="next-btn" onclick="nextIntro()">Next</button>
+        `;
+      } else {
+        showQuestion();
+      }
+    }
+
+    function nextIntro() {
+      introIndex++;
+      showIntro();
+    }
+
+    function showQuestion() {
+      if (currentQuestion >= quizData.length) {
+        showResult();
+        return;
+      }
+
+      const q = quizData[currentQuestion];
+      if (q.type === "text") {
+        content.innerHTML = `
+          <div class="question">
+            <h3>${q.question}</h3>
+            <div class="answers">
+              <input type="text" id="textAnswer" placeholder="Type your answer here">
+              <button onclick="checkTextAnswer()">Submit</button>
+            </div>
+          </div>
+        `;
+      } else {
+        content.innerHTML = `
+          <div class="question">
+            <h3>${q.question}</h3>
+            <div class="answers">
+              ${q.options.map(option => `<button onclick="checkAnswer('${option}')">${option}</button>`).join('')}
+            </div>
+          </div>
+        `;
+      }
+    }
+
+    function checkAnswer(selected) {
+      const correct = quizData[currentQuestion].answer;
+      if (selected === correct) {
+        score++;
+        correctSound.play();
+      } else {
+        wrongSound.play();
+      }
+      currentQuestion++;
+      setTimeout(showQuestion, 1000);
+    }
+
+    function checkTextAnswer() {
+      const userAnswer = document.getElementById("textAnswer").value.trim();
+      const correct = quizData[currentQuestion].answer;
+      if (userAnswer.toLowerCase() === correct.toLowerCase()) {
+        score++;
+        correctSound.play();
+      } else {
+        wrongSound.play();
+      }
+      currentQuestion++;
+      setTimeout(showQuestion, 1000);
+    }
+
+    function showResult() {
+      let message = "You're awesome! 🥰";
+      if (score <= 5) message = "Tf? Parang 'di Jowa ah";
+      else if (score >= 5 && score <= 8) message = "Yatta! Good Job! Pero ba't ka may mali?!";
+      else if (score === 9) message = "You don't love me :(";
+      else if (score === quizData.length) message = "You know me and your course perfectly!";
+
+      content.innerHTML = `
+        <div id="result">
+          <p>You scored ${score}/${quizData.length}.</p>
+          <p>${message}</p>
+        </div>
+        <div id="final-message">
+          <p><strong>Hello Baby!</strong> Happy birthday to you! It's your special day — you're finally 21! 🎉 Thank you for coming into my life. Even though we've had fights and misunderstandings, I'm still so grateful that you're here, choosing to stay with me. I'm sorry if my gifts aren't a lot — but please know they come with all my love. <br><br>I love you always. Take care of yourself. I'm always here for you, and I'm so proud of you no matter what happens. Again, happy 21st birthday, baby!</p>
+          <img src="tenten.jpg" alt="Tenten the Dog">
+          <img src="couple.jpg" alt="Couple Picture">
+        </div>
+      `;
+    }
+
+    showIntro();
+  </script>
+</body>
+</html>
